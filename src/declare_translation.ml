@@ -294,7 +294,7 @@ and declare_module ~opaque_access ?(continuation = ignore) ?name arity mp mb  =
        ignore (end_module ()); continuation ())
      (fun continuation -> function
      | (lab, SFBconst cb) when (match cb.const_body with OpaqueDef _ -> false | Undef _ -> true | _ -> false) ->
-       let cst = Mod_subst.constant_of_delta_kn (Mod_declarations.mod_delta mb) (Names.KerName.make mp lab) in
+       let cst = Declareops.constant_of_decl (Names.KerName.make mp lab) cb in
        if try ignore (Relations.get_constant arity cst); true with Not_found -> false then
          continuation ()
        else
@@ -313,7 +313,7 @@ and declare_module ~opaque_access ?(continuation = ignore) ?name arity mp mb  =
      | (lab, SFBconst cb) ->
        let scope = Locality.(Global ImportDefaultBehavior) in
        let kind = Decls.(IsDefinition Definition) in
-       let cst = Mod_subst.constant_of_delta_kn (Mod_declarations.mod_delta mb) (Names.KerName.make mp lab) in
+       let cst = Declareops.constant_of_decl (Names.KerName.make mp lab) cb in
        if try ignore (Relations.get_constant arity cst); true with Not_found -> false then
          continuation ()
        else
@@ -323,11 +323,11 @@ and declare_module ~opaque_access ?(continuation = ignore) ?name arity mp mb  =
        debug_string [`Module] (Printf.sprintf "constant field: '%s'." (Names.Id.to_string lab));
        ignore(declare_constant ~opaque_access ~continuation ~scope ~kind arity evd env cst cb lab_R)
 
-     | (lab, SFBmind _) ->
+     | (lab, SFBmind mib) ->
        let env = Global.env () in
        let evd = Evd.from_env env in
        let evdr = ref evd in
-       let mut_ind = Mod_subst.mind_of_delta_kn (Mod_declarations.mod_delta mb) (Names.KerName.make mp lab) in
+       let mut_ind = Declareops.mind_of_decl (Names.KerName.make mp lab) mib in
        let ind = (mut_ind, 0) in
        if try ignore (Relations.get_inductive arity ind); true with Not_found -> false then
          continuation ()
